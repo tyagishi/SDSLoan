@@ -15,10 +15,10 @@ public struct LoanPayment: Identifiable, Equatable, Sendable, Codable, CustomStr
     }
     public var id: UUID
     public let date: Date // 0:00
-    public var monthlyPayment: OnePayment
-    public var bonusPayment: OnePayment?
+    public var monthlyPayment: Payment
+    public var bonusPayment: Payment?
     
-    init(id: UUID = UUID(), date: Date, monthlyPayment: OnePayment, bonusPayment: OnePayment? = nil) {
+    init(id: UUID = UUID(), date: Date, monthlyPayment: Payment, bonusPayment: Payment? = nil) {
         self.id = id
         self.date = date
         self.monthlyPayment = monthlyPayment
@@ -43,16 +43,19 @@ public struct LoanPayment: Identifiable, Equatable, Sendable, Codable, CustomStr
     }
 }
 
-public struct OnePayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible {
-    public static func == (lhs: OnePayment, rhs: OnePayment) -> Bool {
+public struct Payment: Equatable, Sendable, Codable, CustomStringConvertible {
+    public static func == (lhs: Payment, rhs: Payment) -> Bool {
         lhs.principal == rhs.principal &&
         lhs.interest == rhs.interest &&
         lhs.balanceAfterThisPayment == rhs.balanceAfterThisPayment
     }
-    public var id: UUID = UUID()
     public let principal: Decimal
     public let interest: Decimal
     public let balanceAfterThisPayment: Decimal
+    
+    public var payAmount: Decimal {
+        principal + interest
+    }
     
     public var description: String {
         return "\(principal.formatted(.currency(code: "JPY"))), \(interest.formatted(.currency(code: "JPY"))), \(balanceAfterThisPayment.formatted(.currency(code: "JPY")))"
