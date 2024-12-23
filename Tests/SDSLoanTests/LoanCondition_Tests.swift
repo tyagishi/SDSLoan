@@ -40,7 +40,7 @@ final class LoanCondition_Tests: XCTestCase {
                                 loanAmount: 1_000_000, numOfPayment: 24, frequency: .monthly(at: 5, .noAdjustment), startDate: jan1)
         let jan5 = Calendar.date(2024, 1, 5)
         let feb5 = Calendar.date(2024, 2, 5)
-        let lastPay = LoanPayment(date: jan5, monthlyPayment: Payment(principal: 40481, interest: 2500, balanceAfterThisPayment: 959519))
+        let lastPay = LoanOnePayment(date: jan5, monthlyPayment: Payment(principal: 40481, interest: 2500, balanceAfterThisPayment: 959519))
 
         let amount = sut.calcInterest(lastPay: lastPay, nextDate: feb5, rounding: .down)
         XCTAssertEqual(amount, 2398)
@@ -52,7 +52,7 @@ final class LoanCondition_Tests: XCTestCase {
                                 loanAmount: 1_000_000, numOfPayment: 10, frequency: .twiceAYearAt(month: 1, 5, .noAdjustment), startDate: jan1)
         let jan5 = Calendar.date(2024, 1, 5)
         let jul5 = Calendar.date(2024, 7, 5)
-        let lastPay = LoanPayment(date: jan5, monthlyPayment: Payment(principal: 93434, interest: 15000, balanceAfterThisPayment: 906566))
+        let lastPay = LoanOnePayment(date: jan5, monthlyPayment: Payment(principal: 93434, interest: 15000, balanceAfterThisPayment: 906566))
 
         let amount = sut.calcInterest(lastPay: lastPay, nextDate: jul5, rounding: .down)
         XCTAssertEqual(amount, 13598)

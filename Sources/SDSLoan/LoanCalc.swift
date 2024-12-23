@@ -26,7 +26,7 @@ public class LoanCalc {
         return retDates
     }
     
-    public static func payments(condition: LoanCondition) -> [LoanPayment] {
+    public static func payments(condition: LoanCondition) -> [LoanOnePayment] {
         let pDates = paymentDates(start: condition.startDate, num: condition.numOfPayment, frequency: condition.frequency)
         guard let firstDate = pDates.first else { return [] }
         
@@ -36,7 +36,7 @@ public class LoanCalc {
     }
     
     // monthly, bonus parallel payments
-    public static func payments(condition: LoanCondition, bonus: LoanCondition) -> [LoanPayment] {
+    public static func payments(condition: LoanCondition, bonus: LoanCondition) -> [LoanOnePayment] {
         let monthlyPayments = Self.payments(condition: condition)
         let bonusPayments = Self.payments(condition: bonus)
         
@@ -46,7 +46,7 @@ public class LoanCalc {
         var monthlyPayment = monthlyIte.next()
         var bonusPayment = bonusIte.next()
         
-        var result: [LoanPayment] = []
+        var result: [LoanOnePayment] = []
         
         while var localMonthlyPayment = monthlyPayment {
             if let localBonusPayment = bonusPayment,
@@ -63,15 +63,15 @@ public class LoanCalc {
         return result
     }
     
-    public static func payments(firstPayDay: Date, condition: LoanCondition) -> [LoanPayment] {
-        let dummyPay = LoanPayment(date: condition.startDate, monthlyPayment: Payment(principal: 0, interest: 0, balanceAfterThisPayment: condition.loanAmount))
+    public static func payments(firstPayDay: Date, condition: LoanCondition) -> [LoanOnePayment] {
+        let dummyPay = LoanOnePayment(date: condition.startDate, monthlyPayment: Payment(principal: 0, interest: 0, balanceAfterThisPayment: condition.loanAmount))
         let firstInterest = condition.calcInterest(lastPay: dummyPay, nextDate: firstPayDay, rounding: .down)
         let firstPrincipal = condition.onePaymentAmount - firstInterest
         return Self.payments(firstPrincipal: firstPrincipal, condition: condition)
     }
     
-    public static func payments(firstPrincipal: Decimal, condition: LoanCondition) -> [LoanPayment] {
-        var payments: [LoanPayment] = []
+    public static func payments(firstPrincipal: Decimal, condition: LoanCondition) -> [LoanOnePayment] {
+        var payments: [LoanOnePayment] = []
         
         let pdates = paymentDates(start: condition.startDate, num: condition.numOfPayment,
                                   frequency: condition.frequency)
@@ -80,7 +80,7 @@ public class LoanCalc {
         // first
         var interest = condition.onePaymentAmount - firstPrincipal
         var balance = condition.loanAmount - firstPrincipal
-        var lastPay = LoanPayment(date: pdates.first!, monthlyPayment: Payment(principal: firstPrincipal, interest: interest, balanceAfterThisPayment: balance))
+        var lastPay = LoanOnePayment(date: pdates.first!, monthlyPayment: Payment(principal: firstPrincipal, interest: interest, balanceAfterThisPayment: balance))
         payments.append(lastPay)
 
         var ite = pdates.makePairIterator()
@@ -96,7 +96,7 @@ public class LoanCalc {
                 principal = lastPay.monthlyPayment.balanceAfterThisPayment
                 balance = 0
             }
-            let currentPay = LoanPayment(date: current, monthlyPayment: Payment(principal: principal, interest: interest, balanceAfterThisPayment: balance))
+            let currentPay = LoanOnePayment(date: current, monthlyPayment: Payment(principal: principal, interest: interest, balanceAfterThisPayment: balance))
             payments.append(currentPay)
             lastPay = currentPay
         }
@@ -104,7 +104,7 @@ public class LoanCalc {
         return payments
     }
     
-    public static func payments(conditions: [LoanCondition]) -> [LoanPayment] {
+    public static func payments(conditions: [LoanCondition]) -> [LoanOnePayment] {
         guard (conditions.count == 1) || (conditions.count == 2) else { fatalError("invlid input") }
         switch conditions.count {
         case 1:

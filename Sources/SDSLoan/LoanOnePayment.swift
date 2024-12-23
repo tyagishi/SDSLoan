@@ -7,8 +7,8 @@
 
 import Foundation
 
-public struct LoanPayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible{
-    public static func == (lhs: LoanPayment, rhs: LoanPayment) -> Bool {
+public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible{
+    public static func == (lhs: LoanOnePayment, rhs: LoanOnePayment) -> Bool {
         lhs.date == rhs.date &&
         lhs.monthlyPayment == rhs.monthlyPayment &&
         lhs.bonusPayment == rhs.bonusPayment
@@ -17,6 +17,8 @@ public struct LoanPayment: Identifiable, Equatable, Sendable, Codable, CustomStr
     public let date: Date // 0:00
     public var monthlyPayment: Payment
     public var bonusPayment: Payment?
+    
+    var payments: [String: Payment] = [:]
     
     init(id: UUID = UUID(), date: Date, monthlyPayment: Payment, bonusPayment: Payment? = nil) {
         self.id = id
@@ -34,7 +36,13 @@ public struct LoanPayment: Identifiable, Equatable, Sendable, Codable, CustomStr
         return desc + ")"
     }
     
-    public mutating func mergeBonusPayment(_ bonusPayment: LoanPayment) {
+    public mutating func addPayment(key: String, payment: Payment) -> Payment? {
+        let oldValue = payments[key]
+        payments[key] = payment
+        return oldValue
+    }
+    
+    public mutating func mergeBonusPayment(_ bonusPayment: LoanOnePayment) {
         self.bonusPayment = bonusPayment.monthlyPayment
     }
     
@@ -80,8 +88,8 @@ public struct PaidAmount: Identifiable, Equatable, Sendable, Codable {
     public static let zero = PaidAmount(date: Date.distantPast, principal: 0, interest: 0)
 }
 
-extension Array where Element == LoanPayment {
-    public func payment(at date: Date) -> LoanPayment? {
+extension Array where Element == LoanOnePayment {
+    public func payment(at date: Date) -> LoanOnePayment? {
         self.first(where: { $0.date == date })
     }
     
