@@ -7,24 +7,56 @@
 
 import Foundation
 
-public struct LoanPayment: Identifiable, Equatable, Sendable, Codable{
+public struct LoanPayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible{
     public static func == (lhs: LoanPayment, rhs: LoanPayment) -> Bool {
         lhs.date == rhs.date &&
+        lhs.monthlyPayment == rhs.monthlyPayment &&
+        lhs.bonusPayment == rhs.bonusPayment
+    }
+    public var id: UUID
+    public let date: Date // 0:00
+    public var monthlyPayment: OnePayment
+    public var bonusPayment: OnePayment?
+    
+    init(id: UUID = UUID(), date: Date, monthlyPayment: OnePayment, bonusPayment: OnePayment? = nil) {
+        self.id = id
+        self.date = date
+        self.monthlyPayment = monthlyPayment
+        self.bonusPayment = bonusPayment
+    }
+    
+    public var description: String {
+        var desc = "(date: \(date.formatted(date: .numeric, time: .shortened))" +
+        " month: \(monthlyPayment.description)"
+        if let bonusPayment = bonusPayment {
+            desc += " bonus: \(bonusPayment.description)"
+        }
+        return desc + ")"
+    }
+    
+    public mutating func mergeBonusPayment(_ bonusPayment: LoanPayment) {
+        self.bonusPayment = bonusPayment.monthlyPayment
+    }
+    
+    public var totalPayment: Decimal {
+        monthlyPayment.principal + monthlyPayment.interest + (bonusPayment?.principal ?? 0) + (bonusPayment?.interest ?? 0)
+    }
+}
+
+public struct OnePayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible {
+    public static func == (lhs: OnePayment, rhs: OnePayment) -> Bool {
         lhs.principal == rhs.principal &&
         lhs.interest == rhs.interest &&
-        lhs.balanceAfterThisPayment == rhs.balanceAfterThisPayment 
-//        lhs.bonusPrincipal == rhs.bonusPrincipal &&
-//        lhs.bonusInterest == rhs.bonusInterest &&
-//        lhs.bonusBalanceAfterThisPayment == rhs.bonusBalanceAfterThisPayment
+        lhs.balanceAfterThisPayment == rhs.balanceAfterThisPayment
     }
     public var id: UUID = UUID()
-    public let date: Date // 0:00
     public let principal: Decimal
     public let interest: Decimal
     public let balanceAfterThisPayment: Decimal
-//    public let bonusPrincipal: Decimal?
-//    public let bonusInterest: Decimal?
-//    public let bonusBalanceAfterThisPayment: Decimal?
+    
+    public var description: String {
+        return "\(principal.formatted(.currency(code: "JPY"))), \(interest.formatted(.currency(code: "JPY"))), \(balanceAfterThisPayment.formatted(.currency(code: "JPY")))"
+    }
 }
 
 public struct PaidAmount: Identifiable, Equatable, Sendable, Codable {
@@ -54,15 +86,15 @@ extension Array where Element == LoanPayment {
         var principal = Decimal(0)
         var interest = Decimal(0)
         self.forEach({
-            principal += $0.principal
-            interest += $0.interest
+            principal += $0.monthlyPayment.principal
+            interest += $0.monthlyPayment.interest
         })
         return (principal+interest, principal, interest)
     }
     
     public func debugPrint() {
         forEach({
-            print("\($0.date), \($0.principal), \($0.interest), \($0.balanceAfterThisPayment)")
+            print("\($0.date), \($0.monthlyPayment.principal), \($0.monthlyPayment.interest), \($0.monthlyPayment.balanceAfterThisPayment)")
         })
     }
 }

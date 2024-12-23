@@ -35,8 +35,36 @@ public class LoanCalc {
         return Self.payments(firstPrincipal: firstPrincipal, condition: condition)
     }
     
+    // monthly, bonus parallel payments
+    public static func payments(condition: LoanCondition, bonus: LoanCondition) -> [LoanPayment] {
+        let monthlyPayments = Self.payments(condition: condition)
+        let bonusPayments = Self.payments(condition: bonus)
+        
+        var monthlyIte = monthlyPayments.makeIterator()
+        var bonusIte = bonusPayments.makeIterator()
+        
+        var monthlyPayment = monthlyIte.next()
+        var bonusPayment = bonusIte.next()
+        
+        var result: [LoanPayment] = []
+        
+        while var localMonthlyPayment = monthlyPayment {
+            if let localBonusPayment = bonusPayment,
+               fabs(localBonusPayment.date.distance(to: localMonthlyPayment.date)) < Duration.days(1).timeInterval {
+                localMonthlyPayment.mergeBonusPayment(localBonusPayment)
+                result.append(localMonthlyPayment)
+                bonusPayment = bonusIte.next()
+            } else {
+                result.append(localMonthlyPayment)
+            }
+            monthlyPayment = monthlyIte.next()
+        }
+        
+        return result
+    }
+    
     public static func payments(firstPayDay: Date, condition: LoanCondition) -> [LoanPayment] {
-        let dummyPay = LoanPayment(date: condition.startDate, principal: 0, interest: 0, balanceAfterThisPayment: condition.loanAmount)
+        let dummyPay = LoanPayment(date: condition.startDate, monthlyPayment: OnePayment(principal: 0, interest: 0, balanceAfterThisPayment: condition.loanAmount))
         let firstInterest = condition.calcInterest(lastPay: dummyPay, nextDate: firstPayDay, rounding: .down)
         let firstPrincipal = condition.onePaymentAmount - firstInterest
         return Self.payments(firstPrincipal: firstPrincipal, condition: condition)
@@ -52,8 +80,7 @@ public class LoanCalc {
         // first
         var interest = condition.onePaymentAmount - firstPrincipal
         var balance = condition.loanAmount - firstPrincipal
-        var lastPay = LoanPayment(date: pdates.first!,
-                                  principal: firstPrincipal, interest: interest, balanceAfterThisPayment: balance)
+        var lastPay = LoanPayment(date: pdates.first!, monthlyPayment: OnePayment(principal: firstPrincipal, interest: interest, balanceAfterThisPayment: balance))
         payments.append(lastPay)
 
         var ite = pdates.makePairIterator()
@@ -63,13 +90,13 @@ public class LoanCalc {
             let principal: Decimal
             if next != nil {
                 principal = condition.onePaymentAmount - interest
-                balance = lastPay.balanceAfterThisPayment - principal
+                balance = lastPay.monthlyPayment.balanceAfterThisPayment - principal
             } else {
                 // last payment
-                principal = lastPay.balanceAfterThisPayment
+                principal = lastPay.monthlyPayment.balanceAfterThisPayment
                 balance = 0
             }
-            let currentPay = LoanPayment(date: current, principal: principal, interest: interest, balanceAfterThisPayment: balance)
+            let currentPay = LoanPayment(date: current, monthlyPayment: OnePayment(principal: principal, interest: interest, balanceAfterThisPayment: balance))
             payments.append(currentPay)
             lastPay = currentPay
         }
@@ -77,4 +104,15 @@ public class LoanCalc {
         return payments
     }
     
+    public static func payments(conditions: [LoanCondition]) -> [LoanPayment] {
+        guard (conditions.count == 1) || (conditions.count == 2) else { fatalError("invlid input") }
+        switch conditions.count {
+        case 1:
+            return Self.payments(condition: conditions[0])
+        case 2:
+            return Self.payments(condition: conditions[0], bonus: conditions[1])
+        default:
+            fatalError("invalid input")
+        }
+    }
 }

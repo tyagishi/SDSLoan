@@ -75,7 +75,7 @@ public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendabl
     
     func calcInterest(lastPay: LoanPayment, nextDate: Date, way: CalcMethod = .month, rounding mode: NSDecimalNumberHandler) -> Decimal {
         guard let length = ((lastPay.date)..<(nextDate)).months(self.calendar) else { fatalError("error in calc") }
-        let amount = lastPay.balanceAfterThisPayment * ratePerMonth * Decimal(length)
+        let amount = lastPay.monthlyPayment.balanceAfterThisPayment * ratePerMonth * Decimal(length)
         return amount.rounding(mode)
     }
     
