@@ -7,8 +7,8 @@
 
 import Foundation
 
-public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendable {
-    public static func == (lhs: LoanCondition, rhs: LoanCondition) -> Bool {
+public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendable {
+    public static func == (lhs: LoanConditions, rhs: LoanConditions) -> Bool {
         lhs.loanAmount == rhs.loanAmount &&
         lhs.ratePerYear == rhs.ratePerYear &&
         lhs.numOfPayment == rhs.numOfPayment &&
@@ -20,6 +20,8 @@ public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendabl
     public var startDate: Date // not first pay, contract start day
     public var ratePerYear: Decimal // 0.01 = 1%
 
+    var conditions: [LoanCondition] = []
+    
     public var loanAmount: Decimal
     public var numOfPayment: Int // 1 year loan -> 12 times
     public var frequency: PaymentDateFrequency
@@ -44,6 +46,21 @@ public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendabl
         self.calendar = calendar
     }
     
+    public init(id: UUID = UUID(),
+                ratePerYear: Decimal,
+                startDate: Date = Date(),
+                calendar: Calendar = Calendar.current) {
+        self.id = id
+        self.ratePerYear = ratePerYear
+        self.startDate = startDate
+        self.calendar = calendar
+
+        // dummy start
+        self.loanAmount = 0
+        self.numOfPayment = 10
+        self.frequency = .monthly(at: 10, .noAdjustment)
+    }
+    
     public var numOfBonusPayment: Int {
         numOfPayment / 6
     }
@@ -62,37 +79,48 @@ public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendabl
     public var ratePerMonth: Decimal {
         ratePerYear / 12
     }
-
     
+    public func calcRate(for way: CalcMethod) -> Decimal {
+        switch way {
+        case .day: return ratePerYear / 365
+        case .month: return ratePerYear / 12
+        }
+    }
+
     public var periodInYearMonth: (Int, Int) {
         return numOfPayment.quotientAndRemainder(dividingBy: 12)
     }
     
     public enum CalcMethod {
-        //case day   // rate/365 * days
+        case day   // rate/365 * days
         case month // rate/ 12 * months
     }
     
-    func calcInterest(lastPay: LoanOnePayment, nextDate: Date, way: CalcMethod = .month, rounding mode: NSDecimalNumberHandler) -> Decimal {
-        guard let length = ((lastPay.date)..<(nextDate)).months(self.calendar) else { fatalError("error in calc") }
-        let amount = lastPay.monthlyPayment.balanceAfterThisPayment * ratePerMonth * Decimal(length)
-        return amount.rounding(mode)
+    func calcInterest(lastDate: Date, nextDate: Date, balance: Decimal, way: CalcMethod = .month, rounding mode: NSDecimalNumberHandler) -> Decimal {
+        guard let length = (lastDate..<nextDate).length(way, self.calendar) else { fatalError("error in calendar.month") }
+        return (balance * calcRate(for: way) * Decimal(length)).rounding(mode)
     }
     
-    func calcInteresetPerDays(startDate: Date, nextDate: Date, rounding mode: NSDecimalNumberHandler) -> Decimal {
-        // 片端入れのみ対応
-        guard let length = (startDate..<nextDate).days(self.calendar) else { fatalError("err in day calc") }
-        let interest = loanAmount * ratePerYear / 365 * Decimal(length)
-        return interest.rounding(mode)
-    }
-    
+//    func calcInteresetPerDays(startDate: Date, nextDate: Date, rounding mode: NSDecimalNumberHandler) -> Decimal {
+//        // 片端入れのみ対応
+//        guard let length = (startDate..<nextDate).days(self.calendar) else { fatalError("err in day calc") }
+//        let interest = loanAmount * ratePerYear / 365 * Decimal(length)
+//        return interest.rounding(mode)
+//    }
 }
 
-extension LoanCondition {
-    public static let example = LoanCondition(ratePerYear: 0.0315,
+struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendable {
+    public var id: UUID = UUID()
+    public var loanAmount: Decimal
+    public var numOfPayment: Int // 1 year loan -> 12 times
+    public var frequency: PaymentDateFrequency
+}
+
+extension LoanConditions {
+    public static let example = LoanConditions(ratePerYear: 0.0315,
                                               loanAmount: 10_000_000, numOfPayment: 120, frequency: .monthly(at: 10, .noAdjustment),
                                               startDate: Calendar.date(2025, 1, 1))
-    public static let bonusExample = LoanCondition(ratePerYear: 0.0315,
+    public static let bonusExample = LoanConditions(ratePerYear: 0.0315,
                                                    loanAmount: 10_000_000, numOfPayment: 20, frequency: .twiceAYearAt(month: 1, 10, .noAdjustment),
                                                    startDate: Calendar.date(2025, 1, 1))
 }
