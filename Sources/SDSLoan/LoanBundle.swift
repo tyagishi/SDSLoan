@@ -15,11 +15,9 @@ import SwiftUI
 
 public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     public static func == (lhs: LoanBundle, rhs: LoanBundle) -> Bool {
-        lhs.loanAmount == rhs.loanAmount &&
+        lhs.startDate == rhs.startDate &&
         lhs.ratePerYear == rhs.ratePerYear &&
-        lhs.numOfPayment == rhs.numOfPayment &&
-        lhs.frequency == rhs.frequency &&
-        lhs.startDate == rhs.startDate
+        lhs.conditions == rhs.conditions
     }
     
     public var id = UUID()
@@ -28,26 +26,15 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
 
     public var conditions: [String: LoanCondition] = [:]
     
-    public var loanAmount: Decimal
-    public var numOfPayment: Int // 1 year loan -> 12 times
-    public var frequency: PaymentDateFrequency
-
     public let calendar: Calendar
 
     public init(id: UUID = UUID(),
                 ratePerYear: Decimal,
-                loanAmount: Decimal,
-                numOfPayment: Int,
-                frequency: PaymentDateFrequency,
-                bonusLoanAmount: Decimal? = nil,
                 bonusFrequency: PaymentDateFrequency? = nil,
                 startDate: Date = Date(),
                 calendar: Calendar = Calendar.current) {
         self.id = id
         self.ratePerYear = ratePerYear
-        self.loanAmount = loanAmount
-        self.numOfPayment = numOfPayment
-        self.frequency = frequency
         self.startDate = startDate
         self.calendar = calendar
     }
@@ -64,11 +51,6 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
         for condition in conditions {
             self.conditions[condition.name] = condition
         }
-
-        // dummy start
-        self.loanAmount = 0
-        self.numOfPayment = 10
-        self.frequency = .monthly(at: 10, .noAdjustment)
     }
     
     public mutating func addCodition(_ condition: LoanCondition) {
@@ -90,17 +72,6 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
         ratePerYear / 12 * Decimal(frequency.onePaymentMonthValue)
     }
     
-    public var onePaymentAmount: Decimal {
-        let monthlyRate = ratePerPayment
-        let p = pow(1 + monthlyRate, numOfPayment)
-        let amount = loanAmount * monthlyRate * p / (p - 1.0)
-        return amount.rounding(.down)
-    }
-
-    public var ratePerPayment: Decimal {
-        ratePerYear / 12 * Decimal(frequency.onePaymentMonthValue)
-    }
-
     public var ratePerMonth: Decimal {
         ratePerYear / 12
     }
@@ -113,10 +84,6 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
         }
     }
 
-    public var periodInYearMonth: (Int, Int) {
-        return numOfPayment.quotientAndRemainder(dividingBy: 12)
-    }
-    
     public enum CalcMethod {
         case day   // rate/365 * days
         case month // rate/ 12 * months
@@ -127,8 +94,6 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
         return (balance * calcRate(for: way) * Decimal(length)).rounding(mode)
     }
 }
-
-
 
 extension LoanBundle {
     public static let example = LoanBundle(ratePerYear: 0.0315, startDate: Calendar.date(2025, 1, 1),
