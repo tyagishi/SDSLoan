@@ -40,8 +40,9 @@ public class LoanCalc {
         
         // first
         var payment = Payment(principal: principal, interest: interest, balanceAfterThisPayment: balance)
-        var onePayment = LoanOnePayment(date: payDate, monthlyPayment: payment)
+        var onePayment = LoanOnePayment(date: payDate, payments: [condition.name: payment])
         payments.append(onePayment)
+
 
         var ite = pDates.makePairIterator()
         _ = ite.next() // since first pay proccessed
@@ -56,7 +57,7 @@ public class LoanCalc {
                 balance = 0
             }
             payment = Payment(principal: principal, interest: interest, balanceAfterThisPayment: balance)
-            onePayment = LoanOnePayment(date: current, monthlyPayment: payment)
+            onePayment = LoanOnePayment(date: current, payments: [condition.name: payment])
 
             payments.append(onePayment)
             payDate = current
@@ -65,16 +66,40 @@ public class LoanCalc {
         return payments
     }
     
-    public static func payments(bundle: LoanBundle) -> [LoanOnePayment] {
-//        let pDates = paymentDates(start: condition.startDate, num: condition.numOfPayment, frequency: condition.frequency)
-//        guard let firstDate = pDates.first else { return [] }
-//        
-//        let balance = condition.loanAmount
-//        let firstInterest = condition.calcInterest(lastDate: condition.startDate, nextDate: firstDate,
-//                                                   balance: balance, way: .day, rounding: .down)
-//        let firstPrincipal = condition.onePaymentAmount - firstInterest
-//        return Self.payments(firstPrincipal: firstPrincipal, condition: condition)
-        return []
+    public static func payments(bundle: LoanBundle, conditionKeys: [String]) -> [LoanOnePayment] {
+        var keyedPayments: [String: [LoanOnePayment]] = [:]
+        for key in conditionKeys {
+            guard let condition = bundle.conditions[key] else { continue }
+            let payments = payments(bundle: bundle, condition: condition)
+            keyedPayments[key] = payments
+        }
+        
+        var results: [LoanOnePayment] = []
+        
+        while !keyedPayments.isEmpty {
+            // find most young date from keyedpayments tops
+            var oldestDate: Date = Date.distantFuture
+            for payments in keyedPayments.values {
+                guard let carePayment = payments.first else { continue }
+                if carePayment.date < oldestDate {
+                    oldestDate = carePayment.date
+                }
+            }
+            
+            var onePayment = LoanOnePayment(date: oldestDate, payments: [:])
+            for key in keyedPayments.keys {
+                guard let paymentArray = keyedPayments[key],
+                      let topPayment = paymentArray.first else { continue }
+                guard fabs(oldestDate.distance(to: topPayment.date)) < Duration.days(1).timeInterval else { continue }
+                onePayment.addOnePayment(topPayment)
+                keyedPayments[key]?.removeFirst()
+                if keyedPayments[key]?.isEmpty ?? false {
+                    keyedPayments.removeValue(forKey: key)
+                }
+            }
+            results.append(onePayment)
+        }
+        return results
     }
 //    
 //    // monthly, bonus parallel payments

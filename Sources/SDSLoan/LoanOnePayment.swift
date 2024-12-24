@@ -27,6 +27,16 @@ public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, Custom
         self.bonusPayment = bonusPayment
     }
     
+    public init(id: UUID = UUID(), date: Date, payments: [String:Payment]) {
+        self.id = id
+        self.date = date
+        self.payments = payments
+        
+        // dummy
+        self.monthlyPayment = Payment(principal: 0, interest: 0, balanceAfterThisPayment: 0)
+        self.bonusPayment = nil
+    }
+    
     public var description: String {
         var desc = "(date: \(date.formatted(date: .numeric, time: .shortened))" +
         " month: \(monthlyPayment.description)"
@@ -41,6 +51,14 @@ public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, Custom
         payments[key] = payment
         return oldValue
     }
+    
+    public mutating func addOnePayment(_ onePayment: LoanOnePayment) {
+        for key in onePayment.payments.keys {
+            guard let payment = onePayment.payments[key] else { continue }
+            self.payments[key] = payment
+        }
+    }
+    
     
     public mutating func mergeBonusPayment(_ bonusPayment: LoanOnePayment) {
         self.bonusPayment = bonusPayment.monthlyPayment

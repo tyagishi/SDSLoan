@@ -8,7 +8,7 @@
 import XCTest
 @testable import SDSLoan
 
-final class LoanConditions_PayAmount_Tests: XCTestCase {
+final class LoanBundle_PayAmount_Tests: XCTestCase {
 
     func test_onePaymentAmount() async throws {
         let jan1 = Calendar.date(2024, 1, 1)
