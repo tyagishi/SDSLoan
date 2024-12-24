@@ -26,6 +26,45 @@ public class LoanCalc {
         return retDates
     }
     
+    public static func payments(conditions: LoanConditions, condition: LoanCondition) -> [LoanOnePayment] {
+        let pDates = paymentDates(start: conditions.startDate, num: condition.numOfPayment, frequency: condition.frequency)
+        guard var payDate = pDates.first else { return [] }
+        
+        let onePaymentAmount = conditions.onePaymentAmount(condition)
+
+        var interest = conditions.calcInterest(lastDate: conditions.startDate, nextDate: payDate, balance: condition.loanAmount, way: .day, rounding: .down)
+        var principal = onePaymentAmount - interest
+        var balance = condition.loanAmount - principal
+
+        var payments: [LoanOnePayment] = []
+        
+        // first
+        var payment = Payment(principal: principal, interest: interest, balanceAfterThisPayment: balance)
+        var onePayment = LoanOnePayment(date: payDate, monthlyPayment: payment)
+        payments.append(onePayment)
+
+        var ite = pDates.makePairIterator()
+        _ = ite.next() // since first pay proccessed
+        while let (current, next) = ite.next() {
+            interest = conditions.calcInterest(lastDate: payDate, nextDate: current, balance: balance, way: .month, rounding: .down)
+            if next != nil {
+                principal = onePaymentAmount - interest
+                balance = balance - principal
+            } else {
+                // last payment
+                principal = balance
+                balance = 0
+            }
+            payment = Payment(principal: principal, interest: interest, balanceAfterThisPayment: balance)
+            onePayment = LoanOnePayment(date: current, monthlyPayment: payment)
+
+            payments.append(onePayment)
+            payDate = current
+        }
+
+        return payments
+    }
+    
     public static func payments(condition: LoanConditions) -> [LoanOnePayment] {
         let pDates = paymentDates(start: condition.startDate, num: condition.numOfPayment, frequency: condition.frequency)
         guard let firstDate = pDates.first else { return [] }

@@ -7,6 +7,12 @@
 
 import Foundation
 
+
+//extension LoanConditions {
+//    public static let monthlyPayKey = "month"
+//    public static let bonusPayKey = "bonus"
+//}
+
 public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendable {
     public static func == (lhs: LoanConditions, rhs: LoanConditions) -> Bool {
         lhs.loanAmount == rhs.loanAmount &&
@@ -20,7 +26,7 @@ public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendab
     public var startDate: Date // not first pay, contract start day
     public var ratePerYear: Decimal // 0.01 = 1%
 
-    var conditions: [LoanCondition] = []
+    var conditions: [String: LoanCondition] = [:]
     
     public var loanAmount: Decimal
     public var numOfPayment: Int // 1 year loan -> 12 times
@@ -61,8 +67,19 @@ public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendab
         self.frequency = .monthly(at: 10, .noAdjustment)
     }
     
-    public var numOfBonusPayment: Int {
-        numOfPayment / 6
+    public mutating func addCodition(_ condition: LoanCondition) {
+        self.conditions[condition.name] = condition
+    }
+    
+    public func onePaymentAmount(_ condition: LoanCondition) -> Decimal {
+        let monthlyRate = rate(for: condition.frequency)
+        let p = pow(1 + monthlyRate, condition.numOfPayment)
+        let amount = condition.loanAmount * monthlyRate * p / (p - 1.0)
+        return amount.rounding(.down)
+    }
+    
+    public func rate(for frequency: PaymentDateFrequency) -> Decimal {
+        ratePerYear / 12 * Decimal(frequency.onePaymentMonthValue)
     }
     
     public var onePaymentAmount: Decimal {
@@ -80,6 +97,7 @@ public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendab
         ratePerYear / 12
     }
     
+
     public func calcRate(for way: CalcMethod) -> Decimal {
         switch way {
         case .day: return ratePerYear / 365
@@ -100,21 +118,9 @@ public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendab
         guard let length = (lastDate..<nextDate).length(way, self.calendar) else { fatalError("error in calendar.month") }
         return (balance * calcRate(for: way) * Decimal(length)).rounding(mode)
     }
-    
-//    func calcInteresetPerDays(startDate: Date, nextDate: Date, rounding mode: NSDecimalNumberHandler) -> Decimal {
-//        // 片端入れのみ対応
-//        guard let length = (startDate..<nextDate).days(self.calendar) else { fatalError("err in day calc") }
-//        let interest = loanAmount * ratePerYear / 365 * Decimal(length)
-//        return interest.rounding(mode)
-//    }
 }
 
-struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendable {
-    public var id: UUID = UUID()
-    public var loanAmount: Decimal
-    public var numOfPayment: Int // 1 year loan -> 12 times
-    public var frequency: PaymentDateFrequency
-}
+
 
 extension LoanConditions {
     public static let example = LoanConditions(ratePerYear: 0.0315,

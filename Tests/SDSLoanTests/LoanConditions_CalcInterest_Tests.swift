@@ -10,6 +10,27 @@ import XCTest
 
 final class LoanConditions_CalcInterest_Tests: XCTestCase {
     
+    func test_calcInterest_oneMonth() async throws {
+        let jan1 = Calendar.date(2024, 1, 1)
+        let sut = LoanConditions(ratePerYear: 0.03, startDate: jan1)
+        let jan5 = Calendar.date(2024, 1, 5)
+        let feb5 = Calendar.date(2024, 2, 5)
+
+        let intereset = sut.calcInterest(lastDate: jan5, nextDate: feb5, balance: 959519, way: .month, rounding: .down)
+        XCTAssertEqual(intereset, 2398)
+    }
+
+    func test_calcInterest_halfYear() async throws {
+        let jan1 = Calendar.date(2024, 1, 1)
+        let sut = LoanConditions(ratePerYear: 0.03, startDate: jan1)
+        let jan5 = Calendar.date(2024, 1, 5)
+        let jul5 = Calendar.date(2024, 7, 5)
+
+        let intereset = sut.calcInterest(lastDate: jan5, nextDate: jul5, balance: 906566, way: .month, rounding: .down)
+
+        XCTAssertEqual(intereset, 13598)
+    }
+    
     func test_calcInterset_calcMethod_day_9() async throws {
         let jan1 = Calendar.date(2024, 1, 1)
         let sut = LoanConditions(ratePerYear: 0.03, startDate: jan1)

@@ -1,0 +1,43 @@
+//
+//  File.swift
+//  SDSLoan
+//
+//  Created by Tomoaki Yagishita on 2024/12/23.
+//
+
+import Foundation
+
+public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendable {
+    public var id: UUID = UUID()
+    public var name: String // this should be key in LoanConditions
+    public var loanAmount: Decimal
+    public var numOfPayment: Int // 1 year loan -> 12 times
+    public var frequency: PaymentDateFrequency
+    
+    public func nextDate(from fromDate: Date) -> Date? {
+        frequency.nextDate(from: fromDate)
+    }
+}
+
+
+
+extension Array where Element == LoanCondition {
+    func nextPayCondition(from date: Date) -> LoanCondition? {
+//        let sortedConditions = self.sorted(by: <#T##(LoanCondition, LoanCondition) throws -> Bool#>)
+//
+//        public func nextDate(from fromDate: Date) -> Date? {
+//            var dates: Set<Date> = Set()
+//            for match in matchComponent {
+//                calendar.enumerateDates(startingAfter: fromDate,
+//                                        matching: match,
+//                                        matchingPolicy: .strict) { result, _, stop in
+//                    defer { stop = true }
+//                    guard let newDate = result else { return }
+//                    dates.insert(newDate)
+//                }
+//            }
+//            return dates.sorted().first
+//        }
+        return nil
+    }
+}
