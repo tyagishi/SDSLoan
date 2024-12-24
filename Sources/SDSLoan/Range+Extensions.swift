@@ -8,7 +8,7 @@
 import Foundation
 
 extension Range where Bound == Date {
-    public func length(_ method: LoanConditions.CalcMethod,_ calendar: Calendar) -> Int? {
+    public func length(_ method: LoanBundle.CalcMethod,_ calendar: Calendar) -> Int? {
         switch method {
         case .day:
             return calendar.dateComponents([.day], from: self.lowerBound, to: self.upperBound).day

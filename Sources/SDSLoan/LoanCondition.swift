@@ -19,6 +19,10 @@ public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendabl
     }
 }
 
+extension LoanCondition {
+    public static let monthlyLoanConditionExample = LoanCondition(name: "monthly", loanAmount: 10_000_000, numOfPayment: 120, frequency: .monthly(at: 10, .noAdjustment))
+    public static let bonusLoanConditionExample = LoanCondition(name: "bonus", loanAmount: 10_000_000, numOfPayment: 20, frequency: .twiceAYearAt(month: 1, 10, .noAdjustment))
+}
 
 
 extension Array where Element == LoanCondition {

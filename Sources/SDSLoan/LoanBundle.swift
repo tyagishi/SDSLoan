@@ -6,15 +6,15 @@
 //
 
 import Foundation
-
+import SwiftUI
 
 //extension LoanConditions {
 //    public static let monthlyPayKey = "month"
 //    public static let bonusPayKey = "bonus"
 //}
 
-public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendable {
-    public static func == (lhs: LoanConditions, rhs: LoanConditions) -> Bool {
+public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
+    public static func == (lhs: LoanBundle, rhs: LoanBundle) -> Bool {
         lhs.loanAmount == rhs.loanAmount &&
         lhs.ratePerYear == rhs.ratePerYear &&
         lhs.numOfPayment == rhs.numOfPayment &&
@@ -26,7 +26,7 @@ public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendab
     public var startDate: Date // not first pay, contract start day
     public var ratePerYear: Decimal // 0.01 = 1%
 
-    var conditions: [String: LoanCondition] = [:]
+    public var conditions: [String: LoanCondition] = [:]
     
     public var loanAmount: Decimal
     public var numOfPayment: Int // 1 year loan -> 12 times
@@ -55,11 +55,15 @@ public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendab
     public init(id: UUID = UUID(),
                 ratePerYear: Decimal,
                 startDate: Date = Date(),
+                conditions: [LoanCondition] = [],
                 calendar: Calendar = Calendar.current) {
         self.id = id
         self.ratePerYear = ratePerYear
         self.startDate = startDate
         self.calendar = calendar
+        for condition in conditions {
+            self.conditions[condition.name] = condition
+        }
 
         // dummy start
         self.loanAmount = 0
@@ -69,6 +73,10 @@ public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendab
     
     public mutating func addCodition(_ condition: LoanCondition) {
         self.conditions[condition.name] = condition
+    }
+
+    public mutating func removeCodition(_ key: String) {
+        self.conditions.removeValue(forKey: key)
     }
     
     public func onePaymentAmount(_ condition: LoanCondition) -> Decimal {
@@ -122,13 +130,12 @@ public struct LoanConditions: Identifiable, Codable, Hashable, Equatable, Sendab
 
 
 
-extension LoanConditions {
-    public static let example = LoanConditions(ratePerYear: 0.0315,
-                                              loanAmount: 10_000_000, numOfPayment: 120, frequency: .monthly(at: 10, .noAdjustment),
-                                              startDate: Calendar.date(2025, 1, 1))
-    public static let bonusExample = LoanConditions(ratePerYear: 0.0315,
-                                                   loanAmount: 10_000_000, numOfPayment: 20, frequency: .twiceAYearAt(month: 1, 10, .noAdjustment),
-                                                   startDate: Calendar.date(2025, 1, 1))
+extension LoanBundle {
+    public static let example = LoanBundle(ratePerYear: 0.0315, startDate: Calendar.date(2025, 1, 1),
+                                               conditions: [ LoanCondition.monthlyLoanConditionExample])
+    public static let bonusExample = LoanBundle(ratePerYear: 0.0315, startDate: Calendar.date(2025, 1, 1),
+                                                    conditions: [ LoanCondition.monthlyLoanConditionExample,
+                                                                  LoanCondition.bonusLoanConditionExample ])
 }
 
 extension Decimal {

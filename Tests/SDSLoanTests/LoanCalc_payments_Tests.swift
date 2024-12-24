@@ -15,7 +15,7 @@ final class LoanCalc_payments_Tests: XCTestCase {
         let jan1 = Calendar.current.date(from: DateComponents(year: 2024, month: 1, day: 1))!
 
         let condition = LoanCondition(name: "montly", loanAmount: 1_000_000, numOfPayment: 24, frequency: .monthly(at: 5, .noAdjustment))
-        var conditions = LoanConditions(ratePerYear: 0.03, startDate: jan1)
+        var conditions = LoanBundle(ratePerYear: 0.03, startDate: jan1)
         conditions.addCodition(condition)
 
         let onePaymentAmount = conditions.onePaymentAmount(condition)
@@ -53,7 +53,7 @@ final class LoanCalc_payments_Tests: XCTestCase {
         typealias sut = LoanCalc
         let jan1 = Calendar.current.date(from: DateComponents(year: 2024, month: 1, day: 1))!
 
-        let conditions = LoanConditions(ratePerYear: 0.03, startDate: jan1)
+        let conditions = LoanBundle(ratePerYear: 0.03, startDate: jan1)
         let condition = LoanCondition(name: "Bonus", loanAmount: 1_000_000, numOfPayment: 10, frequency: .twiceAYearAt(month: 1, 5, .noAdjustment))
 
         let onePaymentAmount = conditions.onePaymentAmount(condition)
