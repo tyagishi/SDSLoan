@@ -10,38 +10,23 @@ import Foundation
 public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible{
     public static func == (lhs: LoanOnePayment, rhs: LoanOnePayment) -> Bool {
         lhs.date == rhs.date &&
-        lhs.monthlyPayment == rhs.monthlyPayment &&
-        lhs.bonusPayment == rhs.bonusPayment
+        lhs.payments == rhs.payments
     }
     public var id: UUID
     public let date: Date // 0:00
-    public var monthlyPayment: Payment
-    public var bonusPayment: Payment?
     
     var payments: [String: Payment] = [:]
-    
-    init(id: UUID = UUID(), date: Date, monthlyPayment: Payment, bonusPayment: Payment? = nil) {
-        self.id = id
-        self.date = date
-        self.monthlyPayment = monthlyPayment
-        self.bonusPayment = bonusPayment
-    }
     
     public init(id: UUID = UUID(), date: Date, payments: [String:Payment]) {
         self.id = id
         self.date = date
         self.payments = payments
-        
-        // dummy
-        self.monthlyPayment = Payment(principal: 0, interest: 0, balanceAfterThisPayment: 0)
-        self.bonusPayment = nil
     }
     
     public var description: String {
-        var desc = "(date: \(date.formatted(date: .numeric, time: .shortened))" +
-        " month: \(monthlyPayment.description)"
-        if let bonusPayment = bonusPayment {
-            desc += " bonus: \(bonusPayment.description)"
+        var desc = "(date: \(date.formatted(date: .numeric, time: .shortened))"
+        for key in payments.keys {
+            desc += " \(key): \(payments[key]!.description)"
         }
         return desc + ")"
     }
@@ -59,13 +44,16 @@ public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, Custom
         }
     }
     
-    
-    public mutating func mergeBonusPayment(_ bonusPayment: LoanOnePayment) {
-        self.bonusPayment = bonusPayment.monthlyPayment
+    public func principal(_ key: String) -> Decimal? {
+        return payments[key]?.principal
     }
-    
+
+    public func interest(_ key: String) -> Decimal? {
+        return payments[key]?.interest
+    }
+
     public var totalPayment: Decimal {
-        monthlyPayment.principal + monthlyPayment.interest + (bonusPayment?.principal ?? 0) + (bonusPayment?.interest ?? 0)
+        return payments.values.map({ $0.principal + $0.interest }).reduce(0, +)
     }
 }
 
@@ -111,19 +99,19 @@ extension Array where Element == LoanOnePayment {
         self.first(where: { $0.date == date })
     }
     
-    public func paymentSum() -> (total: Decimal, principal: Decimal, interest: Decimal) {
+    public func paymentSum(_ key: String) -> (total: Decimal, principal: Decimal, interest: Decimal) {
         var principal = Decimal(0)
         var interest = Decimal(0)
         self.forEach({
-            principal += $0.monthlyPayment.principal
-            interest += $0.monthlyPayment.interest
+            principal += $0.principal(key) ?? 0
+            interest += $0.interest(key) ?? 0
         })
         return (principal+interest, principal, interest)
     }
     
     public func debugPrint() {
         forEach({
-            print("\($0.date), \($0.monthlyPayment.principal), \($0.monthlyPayment.interest), \($0.monthlyPayment.balanceAfterThisPayment)")
+            print($0.description)
         })
     }
 }
