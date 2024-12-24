@@ -26,13 +26,13 @@ public class LoanCalc {
         return retDates
     }
     
-    public static func payments(conditions: LoanBundle, condition: LoanCondition) -> [LoanOnePayment] {
-        let pDates = paymentDates(start: conditions.startDate, num: condition.numOfPayment, frequency: condition.frequency)
+    public static func payments(bundle: LoanBundle, condition: LoanCondition) -> [LoanOnePayment] {
+        let pDates = paymentDates(start: bundle.startDate, num: condition.numOfPayment, frequency: condition.frequency)
         guard var payDate = pDates.first else { return [] }
         
-        let onePaymentAmount = conditions.onePaymentAmount(condition)
+        let onePaymentAmount = bundle.onePaymentAmount(condition)
 
-        var interest = conditions.calcInterest(lastDate: conditions.startDate, nextDate: payDate, balance: condition.loanAmount, way: .day, rounding: .down)
+        var interest = bundle.calcInterest(lastDate: bundle.startDate, nextDate: payDate, balance: condition.loanAmount, way: .day, rounding: .down)
         var principal = onePaymentAmount - interest
         var balance = condition.loanAmount - principal
 
@@ -46,7 +46,7 @@ public class LoanCalc {
         var ite = pDates.makePairIterator()
         _ = ite.next() // since first pay proccessed
         while let (current, next) = ite.next() {
-            interest = conditions.calcInterest(lastDate: payDate, nextDate: current, balance: balance, way: .month, rounding: .down)
+            interest = bundle.calcInterest(lastDate: payDate, nextDate: current, balance: balance, way: .month, rounding: .down)
             if next != nil {
                 principal = onePaymentAmount - interest
                 balance = balance - principal
@@ -65,7 +65,7 @@ public class LoanCalc {
         return payments
     }
     
-//    public static func payments(condition: LoanConditions) -> [LoanOnePayment] {
+    public static func payments(bundle: LoanBundle) -> [LoanOnePayment] {
 //        let pDates = paymentDates(start: condition.startDate, num: condition.numOfPayment, frequency: condition.frequency)
 //        guard let firstDate = pDates.first else { return [] }
 //        
@@ -74,7 +74,8 @@ public class LoanCalc {
 //                                                   balance: balance, way: .day, rounding: .down)
 //        let firstPrincipal = condition.onePaymentAmount - firstInterest
 //        return Self.payments(firstPrincipal: firstPrincipal, condition: condition)
-//    }
+        return []
+    }
 //    
 //    // monthly, bonus parallel payments
 //    public static func payments(condition: LoanConditions, bonus: LoanConditions) -> [LoanOnePayment] {

@@ -30,17 +30,6 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
 
     public init(id: UUID = UUID(),
                 ratePerYear: Decimal,
-                bonusFrequency: PaymentDateFrequency? = nil,
-                startDate: Date = Date(),
-                calendar: Calendar = Calendar.current) {
-        self.id = id
-        self.ratePerYear = ratePerYear
-        self.startDate = startDate
-        self.calendar = calendar
-    }
-    
-    public init(id: UUID = UUID(),
-                ratePerYear: Decimal,
                 startDate: Date = Date(),
                 conditions: [LoanCondition] = [],
                 calendar: Calendar = Calendar.current) {

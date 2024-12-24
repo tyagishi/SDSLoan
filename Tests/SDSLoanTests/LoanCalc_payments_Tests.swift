@@ -20,7 +20,7 @@ final class LoanCalc_payments_Tests: XCTestCase {
 
         let onePaymentAmount = conditions.onePaymentAmount(condition)
         XCTAssertEqual(onePaymentAmount, 42981)
-        let results = sut.payments(conditions: conditions, condition: condition)
+        let results = sut.payments(bundle: conditions, condition: condition)
         
         XCTAssertEqual(results.count, 24)
         XCTAssertEqual(results[ 0], LoanOnePayment(date: Calendar.date(2024, 1, 5), monthlyPayment: Payment(principal: 42653, interest:  328, balanceAfterThisPayment: 957347)))
@@ -58,7 +58,7 @@ final class LoanCalc_payments_Tests: XCTestCase {
 
         let onePaymentAmount = conditions.onePaymentAmount(condition)
         XCTAssertEqual(onePaymentAmount, 108434)
-        let results = sut.payments(conditions: conditions, condition: condition)
+        let results = sut.payments(bundle: conditions, condition: condition)
 
         XCTAssertEqual(results.count, 10)
         print(results)
