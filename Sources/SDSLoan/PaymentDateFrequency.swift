@@ -58,6 +58,12 @@ public struct PaymentDateFrequency: Sendable, Codable, Hashable {
         }
         return dates.sorted().first
     }
+    
+    public func dayReplacedFrequency(newDay: Int) -> PaymentDateFrequency {
+        var newComponents = self.matchComponent.map({ $0.dayReplaced(with: newDay) })
+        return PaymentDateFrequency(matchComponent: newComponents, adjustment: self.adjustment, calendar: self.calendar, ratio: self.onePaymentMonthValue)
+    }
+    
 }
 
 public struct MonthPair: Hashable {
@@ -80,5 +86,11 @@ extension PaymentDateFrequency {
         let anotherMonth = (month + 6) % 13
         let component2 = DateComponents(month: anotherMonth, day: day, hour: 0, minute: 0, second: 0)
         return PaymentDateFrequency(matchComponent: [component1, component2], adjustment: adjustment, calendar: calendar, ratio: 6)
+    }
+}
+
+extension DateComponents {
+    func dayReplaced(with newDay: Int) -> DateComponents {
+        return DateComponents(month: self.month, day: newDay, hour: 0, minute: 0, second: 0)
     }
 }

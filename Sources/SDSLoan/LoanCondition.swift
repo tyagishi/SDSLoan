@@ -17,6 +17,10 @@ public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendabl
     public func nextDate(from fromDate: Date) -> Date? {
         frequency.nextDate(from: fromDate)
     }
+    
+    public mutating func updateFrequencyDate(to newFrequency: PaymentDateFrequency) {
+        
+    }
 }
 
 extension LoanCondition {
