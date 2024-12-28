@@ -8,11 +8,19 @@
 import Foundation
 
 public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendable {
-    public var id: UUID = UUID()
+    public var id: UUID
     public var name: String // this should be key in LoanConditions
     public var loanAmount: Decimal
     public var numOfPayment: Int // 1 year loan -> 12 times
     public var frequency: PaymentDateFrequency
+    
+    public init(id: UUID = UUID(), name: String, loanAmount: Decimal, numOfPayment: Int, frequency: PaymentDateFrequency) {
+        self.id = id
+        self.name = name
+        self.loanAmount = loanAmount
+        self.numOfPayment = numOfPayment
+        self.frequency = frequency
+    }
     
     public func nextDate(from fromDate: Date) -> Date? {
         frequency.nextDate(from: fromDate)
