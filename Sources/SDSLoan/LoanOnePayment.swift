@@ -6,6 +6,54 @@
 //
 
 import Foundation
+import Combine
+
+public struct ChartMarkData<MT: Sequence, BT: Sequence> {
+    public var montly: MT
+    public var bonus: BT
+}
+
+public struct LoanPaymentBundle: Identifiable, Equatable, Sendable, Codable {
+    public static func == (lhs: LoanPaymentBundle, rhs: LoanPaymentBundle) -> Bool {
+        lhs.id == rhs.id &&
+        lhs.payments == rhs.payments
+    }
+    public var id: UUID
+    
+    public var payments: [LoanOnePayment]
+    
+    public init(id: UUID = UUID(), payments: [LoanOnePayment]) {
+        self.id = id
+        self.payments = payments
+    }
+    
+    public func historycalPaidRecord() -> ChartMarkData<[PaidAmount], [PaidAmount]> {
+        var monthly: [PaidAmount] = []
+        var bonus: [PaidAmount] = []
+
+        _ =  payments.reduce(PaidAmount.zero) { (partialResult, newOne) in
+            if let mPrincipal = newOne.principal("monthly"),
+               let mInterest = newOne.interest("monthly") {
+                let mPaid = PaidAmount(date: newOne.date, principal: partialResult.principal + mPrincipal, interest: partialResult.interest + mInterest)
+                monthly.append(mPaid)
+                return mPaid
+            }
+            return partialResult
+        }
+        _ =  payments.reduce(PaidAmount.zero) { (partialResult, newOne) in
+            if let bPrincipal = newOne.principal("bonus"),
+               let bInterest = newOne.interest("bonus") {
+                let bPaid = PaidAmount(date: newOne.date, principal: partialResult.principal + bPrincipal, interest: partialResult.interest + bInterest)
+                bonus.append(bPaid)
+                return bPaid
+            }
+            return partialResult
+        }
+        
+        return ChartMarkData(montly: monthly, bonus: bonus)
+    }
+    
+}
 
 public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible{
     public static func == (lhs: LoanOnePayment, rhs: LoanOnePayment) -> Bool {
@@ -113,5 +161,34 @@ extension Array where Element == LoanOnePayment {
         forEach({
             print($0.description)
         })
+    }
+}
+
+extension Array where Element == LoanOnePayment {
+
+    public func historycalPaidRecord() -> ChartMarkData<[PaidAmount], [PaidAmount]> {
+        var monthly: [PaidAmount] = []
+        var bonus: [PaidAmount] = []
+
+        _ =  self.reduce(PaidAmount.zero) { (partialResult, newOne) in
+            if let mPrincipal = newOne.principal("monthly"),
+               let mInterest = newOne.interest("monthly") {
+                let mPaid = PaidAmount(date: newOne.date, principal: partialResult.principal + mPrincipal, interest: partialResult.interest + mInterest)
+                monthly.append(mPaid)
+                return mPaid
+            }
+            return partialResult
+        }
+        _ =  self.reduce(PaidAmount.zero) { (partialResult, newOne) in
+            if let bPrincipal = newOne.principal("bonus"),
+               let bInterest = newOne.interest("bonus") {
+                let bPaid = PaidAmount(date: newOne.date, principal: partialResult.principal + bPrincipal, interest: partialResult.interest + bInterest)
+                bonus.append(bPaid)
+                return bPaid
+            }
+            return partialResult
+        }
+        
+        return ChartMarkData(montly: monthly, bonus: bonus)
     }
 }

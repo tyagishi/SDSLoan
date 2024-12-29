@@ -66,7 +66,12 @@ public class LoanCalc {
         return payments
     }
     
-    public static func payments(bundle: LoanBundle, conditionKeys: [String]) -> [LoanOnePayment] {
+    public static func payments(bundle: LoanBundle, conditionKeys: [String]) -> LoanPaymentBundle {
+        let pays: [LoanOnePayment] = payments(bundle: bundle, conditionKeys: conditionKeys)
+        return LoanPaymentBundle(payments: pays)
+    }
+    
+    static func payments(bundle: LoanBundle, conditionKeys: [String]) -> [LoanOnePayment] {
         var keyedPayments: [String: [LoanOnePayment]] = [:]
         for key in conditionKeys {
             guard let condition = bundle.conditions[key] else { continue }
