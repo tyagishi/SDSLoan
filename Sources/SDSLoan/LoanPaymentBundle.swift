@@ -13,20 +13,26 @@ public struct ChartMarkData<MT: Sequence, BT: Sequence> {
     public var bonus: BT
 }
 
-public struct LoanPaymentBundle: Identifiable, Equatable, Sendable, Codable {
+public struct LoanPaymentBundle: Identifiable, Equatable, Sendable, Codable, Hashable {
     public static func == (lhs: LoanPaymentBundle, rhs: LoanPaymentBundle) -> Bool {
         lhs.id == rhs.id &&
         lhs.payments == rhs.payments
     }
     public var id: UUID
+    public var name: String
     
     public var loan: LoanBundle // base condition
     public var payments: [LoanOnePayment]
     
-    public init(id: UUID = UUID(), bundle: LoanBundle, payments: [LoanOnePayment]) {
+    public init(id: UUID = UUID(), name: String, bundle: LoanBundle, payments: [LoanOnePayment]) {
         self.id = id
+        self.name = name
         self.loan = bundle
         self.payments = payments
+    }
+    
+    public mutating func rename(_ newName: String) {
+        self.name = newName
     }
     
     public func paymentSum(_ key: String) -> (total: Decimal, principal: Decimal, interest: Decimal) {
@@ -67,7 +73,7 @@ public struct LoanPaymentBundle: Identifiable, Equatable, Sendable, Codable {
     
 }
 
-public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible{
+public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible, Hashable {
     public static func == (lhs: LoanOnePayment, rhs: LoanOnePayment) -> Bool {
         lhs.date == rhs.date &&
         lhs.payments == rhs.payments
@@ -117,7 +123,7 @@ public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, Custom
     }
 }
 
-public struct Payment: Equatable, Sendable, Codable, CustomStringConvertible {
+public struct Payment: Equatable, Sendable, Codable, CustomStringConvertible, Hashable {
     public static func == (lhs: Payment, rhs: Payment) -> Bool {
         lhs.principal == rhs.principal &&
         lhs.interest == rhs.interest &&

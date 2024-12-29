@@ -99,6 +99,7 @@ public class LoanCalc {
             }
             results.append(onePayment)
         }
-        return LoanPaymentBundle(bundle: bundle, payments: results)
+        let name = "Plan@" + Date().formatted(date: .numeric, time: .shortened)
+        return LoanPaymentBundle(name: name, bundle: bundle, payments: results)
     }
 }

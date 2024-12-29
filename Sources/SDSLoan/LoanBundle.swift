@@ -26,6 +26,8 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
 
     public var conditions: [String: LoanCondition] = [:]
     
+    public var paymentPlans: [LoanPaymentBundle] = []
+    
     public let calendar: Calendar
 
     public init(id: UUID = UUID(),
@@ -48,6 +50,13 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
 
     public mutating func removeCodition(_ key: String) {
         self.conditions.removeValue(forKey: key)
+    }
+    
+    public mutating func addPayPlan(_ plan: LoanPaymentBundle) {
+        self.paymentPlans.append(plan)
+    }
+    public mutating func removePayPlan(name: String) {
+        self.paymentPlans.removeAll(where: { $0.name == name})
     }
     
     public func onePaymentAmount(_ condition: LoanCondition) -> Decimal {
