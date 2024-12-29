@@ -35,6 +35,10 @@ public struct LoanPaymentPlan: Identifiable, Equatable, Sendable, Codable, Hasha
         self.name = newName
     }
     
+    public func contains(_ key: String) -> Bool {
+        payments.first(where: { $0.contains(key) }) != nil
+    }
+    
     public func paymentSum(_ key: String) -> (total: Decimal, principal: Decimal, interest: Decimal) {
         var principal = Decimal(0)
         var interest = Decimal(0)
@@ -120,6 +124,10 @@ public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, Custom
 
     public var totalPayment: Decimal {
         return payments.values.map({ $0.principal + $0.interest }).reduce(0, +)
+    }
+    
+    public func contains(_ key: String) -> Bool {
+        payments.keys.contains(key)
     }
 }
 

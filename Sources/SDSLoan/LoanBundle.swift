@@ -8,10 +8,45 @@
 import Foundation
 import SwiftUI
 
-//extension LoanConditions {
-//    public static let monthlyPayKey = "month"
-//    public static let bonusPayKey = "bonus"
-//}
+public enum LoanType: Identifiable {
+    public var id: Self { self }
+    case monthly, bonus
+    
+    public var key: String {
+        switch self {
+        case .monthly: return "monthly"
+        case .bonus: return "bonus"
+        }
+    }
+    
+    public var principalTitle: String {
+        switch self {
+        case .monthly: return "月払元本"
+        case .bonus: return "ボーナス払元本"
+        }
+    }
+    
+    public var interestTitle: String {
+        switch self {
+        case .monthly: return "月払利息"
+        case .bonus: return "ボーナス払利息"
+        }
+    }
+    
+    public var totalAmountTitle: String {
+        switch self {
+        case .monthly: return "月払総額"
+        case .bonus: return "ボーナス払総額"
+        }
+    }
+    
+    public var monthlyPaymentTitle: String {
+        switch self {
+        case .monthly: return "月額"
+        case .bonus: return "ボーナス払追加額"
+        }
+    }
+}
 
 public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     public static func == (lhs: LoanBundle, rhs: LoanBundle) -> Bool {
