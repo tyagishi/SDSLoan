@@ -26,7 +26,7 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
 
     public var conditions: [String: LoanCondition] = [:]
     
-    public var paymentPlans: [LoanPaymentBundle] = []
+    public var paymentPlans: [LoanPaymentPlan] = []
     
     public let calendar: Calendar
 
@@ -52,7 +52,7 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
         self.conditions.removeValue(forKey: key)
     }
     
-    public mutating func addPayPlan(_ plan: LoanPaymentBundle) {
+    public mutating func addPayPlan(_ plan: LoanPaymentPlan) {
         self.paymentPlans.append(plan)
     }
     public mutating func removePayPlan(name: String) {

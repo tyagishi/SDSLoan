@@ -13,8 +13,8 @@ public struct ChartMarkData<MT: Sequence, BT: Sequence> {
     public var bonus: BT
 }
 
-public struct LoanPaymentBundle: Identifiable, Equatable, Sendable, Codable, Hashable {
-    public static func == (lhs: LoanPaymentBundle, rhs: LoanPaymentBundle) -> Bool {
+public struct LoanPaymentPlan: Identifiable, Equatable, Sendable, Codable, Hashable {
+    public static func == (lhs: LoanPaymentPlan, rhs: LoanPaymentPlan) -> Bool {
         lhs.id == rhs.id &&
         lhs.payments == rhs.payments
     }
