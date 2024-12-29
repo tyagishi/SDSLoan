@@ -20,11 +20,23 @@ public struct LoanPaymentBundle: Identifiable, Equatable, Sendable, Codable {
     }
     public var id: UUID
     
+    public var loan: LoanBundle // base condition
     public var payments: [LoanOnePayment]
     
-    public init(id: UUID = UUID(), payments: [LoanOnePayment]) {
+    public init(id: UUID = UUID(), bundle: LoanBundle, payments: [LoanOnePayment]) {
         self.id = id
+        self.loan = bundle
         self.payments = payments
+    }
+    
+    public func paymentSum(_ key: String) -> (total: Decimal, principal: Decimal, interest: Decimal) {
+        var principal = Decimal(0)
+        var interest = Decimal(0)
+        payments.forEach({
+            principal += $0.principal(key) ?? 0
+            interest += $0.interest(key) ?? 0
+        })
+        return (principal+interest, principal, interest)
     }
     
     public func historycalPaidRecord() -> ChartMarkData<[PaidAmount], [PaidAmount]> {
@@ -147,48 +159,9 @@ extension Array where Element == LoanOnePayment {
         self.first(where: { $0.date == date })
     }
     
-    public func paymentSum(_ key: String) -> (total: Decimal, principal: Decimal, interest: Decimal) {
-        var principal = Decimal(0)
-        var interest = Decimal(0)
-        self.forEach({
-            principal += $0.principal(key) ?? 0
-            interest += $0.interest(key) ?? 0
-        })
-        return (principal+interest, principal, interest)
-    }
-    
     public func debugPrint() {
         forEach({
             print($0.description)
         })
-    }
-}
-
-extension Array where Element == LoanOnePayment {
-
-    public func historycalPaidRecord() -> ChartMarkData<[PaidAmount], [PaidAmount]> {
-        var monthly: [PaidAmount] = []
-        var bonus: [PaidAmount] = []
-
-        _ =  self.reduce(PaidAmount.zero) { (partialResult, newOne) in
-            if let mPrincipal = newOne.principal("monthly"),
-               let mInterest = newOne.interest("monthly") {
-                let mPaid = PaidAmount(date: newOne.date, principal: partialResult.principal + mPrincipal, interest: partialResult.interest + mInterest)
-                monthly.append(mPaid)
-                return mPaid
-            }
-            return partialResult
-        }
-        _ =  self.reduce(PaidAmount.zero) { (partialResult, newOne) in
-            if let bPrincipal = newOne.principal("bonus"),
-               let bInterest = newOne.interest("bonus") {
-                let bPaid = PaidAmount(date: newOne.date, principal: partialResult.principal + bPrincipal, interest: partialResult.interest + bInterest)
-                bonus.append(bPaid)
-                return bPaid
-            }
-            return partialResult
-        }
-        
-        return ChartMarkData(montly: monthly, bonus: bonus)
     }
 }
