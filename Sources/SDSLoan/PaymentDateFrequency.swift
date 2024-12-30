@@ -89,6 +89,20 @@ extension PaymentDateFrequency {
     }
 }
 
+extension PaymentDateFrequency {
+    public func payNum(_ duration: ClosedRange<Date>) -> Int {
+        var matchNum = 0
+        var currentDate = duration.lowerBound
+
+        while let nextDate = self.nextDate(from: currentDate) {
+            guard nextDate <= duration.upperBound else { break }
+            matchNum += 1
+            currentDate = nextDate
+        }
+        return matchNum
+    }
+}
+
 extension DateComponents {
     func dayReplaced(with newDay: Int) -> DateComponents {
         return DateComponents(month: self.month, day: newDay, hour: 0, minute: 0, second: 0)

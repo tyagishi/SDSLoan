@@ -34,6 +34,13 @@ public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendabl
 extension LoanCondition {
     public static let monthlyLoanConditionExample = LoanCondition(name: "monthly", loanAmount: 10_000_000, numOfPayment: 120, frequency: .monthly(at: 10, .noAdjustment))
     public static let bonusLoanConditionExample = LoanCondition(name: "bonus", loanAmount: 10_000_000, numOfPayment: 20, frequency: .twiceAYearAt(month: 1, 10, .noAdjustment))
+    
+    public static func bonusExample(_ loanBundle: LoanBundle) -> LoanCondition {
+        let frequency = PaymentDateFrequency.twiceAYearAt(month: 1, loanBundle.payday, .noAdjustment)
+        let payNum = frequency.payNum(loanBundle.payDuration)
+        
+        return LoanCondition(name: "bonus", loanAmount: 10_000_000, numOfPayment: payNum, frequency: frequency)
+    }
 }
 
 

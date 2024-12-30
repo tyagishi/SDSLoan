@@ -70,6 +70,7 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     public var conditions: [String: LoanCondition] = [:]
     
     public var paymentPlans: [LoanPaymentPlan] = []
+    public var payDurationInYear: Int = 10
     
     public let calendar: Calendar
 
@@ -94,6 +95,24 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
         for key in conditions.keys {
             guard let oldFreq = conditions[key]?.frequency else { continue }
             conditions[key]?.frequency = oldFreq.dayReplacedFrequency(newDay: day)
+        }
+    }
+    
+    public var payDuration: ClosedRange<Date> {
+        let startDC = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: startDate)
+        let endDC = DateComponents(year: startDC.year! + self.payDurationInYear, month: startDC.month, day: startDC.month,
+                                   hour: startDC.hour, minute: startDC.minute, second: startDC.second)
+        let endDate = Calendar.current.date(from: endDC)!
+        return startDate...endDate
+    }
+    
+    public mutating func updateDuration(_ year: Int) {
+        self.payDurationInYear = year
+        let duration = payDuration
+        for key in conditions.keys {
+            guard let condition = conditions[key] else { continue }
+            let payNum = condition.frequency.payNum(duration)
+            conditions[key]?.numOfPayment = payNum
         }
     }
     
