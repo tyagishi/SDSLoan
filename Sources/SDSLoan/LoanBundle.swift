@@ -19,6 +19,13 @@ public enum LoanType: Identifiable {
         }
     }
     
+    public var loanTitle: String {
+        switch self {
+        case .monthly: return "月払"
+        case .bonus: return "ボーナス払"
+        }
+    }
+    
     public var principalTitle: String {
         switch self {
         case .monthly: return "月払元本"
@@ -58,6 +65,7 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     public var id = UUID()
     public var startDate: Date // not first pay, contract start day
     public var ratePerYear: Decimal // 0.01 = 1%
+    public private(set) var payday: Int // payment day for every condition
 
     public var conditions: [String: LoanCondition] = [:]
     
@@ -68,14 +76,24 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     public init(id: UUID = UUID(),
                 ratePerYear: Decimal,
                 startDate: Date = Date(),
+                payday: Int = 10,
                 conditions: [LoanCondition] = [],
                 calendar: Calendar = Calendar.current) {
         self.id = id
-        self.ratePerYear = ratePerYear
         self.startDate = startDate
+        self.ratePerYear = ratePerYear
+        self.payday = payday
         self.calendar = calendar
         for condition in conditions {
             self.conditions[condition.name] = condition
+        }
+    }
+    
+    public mutating func updatePayday(_ day: Int) {
+        self.payday = day
+        for key in conditions.keys {
+            guard let oldFreq = conditions[key]?.frequency else { continue }
+            conditions[key]?.frequency = oldFreq.dayReplacedFrequency(newDay: day)
         }
     }
     
