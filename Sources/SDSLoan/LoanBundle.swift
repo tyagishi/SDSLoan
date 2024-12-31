@@ -8,7 +8,7 @@
 import Foundation
 import SwiftUI
 
-public enum LoanType: Identifiable {
+public enum LoanType: Identifiable, Sendable, Codable, Hashable {
     public var id: Self { self }
     case monthly, bonus
     
@@ -67,7 +67,7 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     public var ratePerYear: Decimal // 0.01 = 1%
     public private(set) var payday: Int // payment day for every condition
 
-    public var conditions: [String: LoanCondition] = [:]
+    public var conditions: [LoanType: LoanCondition] = [:]
     
     public var paymentPlans: [LoanPaymentPlan] = []
     public var payDurationInYear: Int = 10
@@ -86,7 +86,7 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
         self.payday = payday
         self.calendar = calendar
         for condition in conditions {
-            self.conditions[condition.name] = condition
+            self.conditions[condition.type] = condition
         }
     }
     
@@ -117,11 +117,11 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     }
     
     public mutating func addCodition(_ condition: LoanCondition) {
-        self.conditions[condition.name] = condition
+        self.conditions[condition.type] = condition
     }
 
-    public mutating func removeCodition(_ key: String) {
-        self.conditions.removeValue(forKey: key)
+    public mutating func removeCodition(_ type: LoanType) {
+        self.conditions.removeValue(forKey: type)
     }
     
     public mutating func addPayPlan(_ plan: LoanPaymentPlan) {

@@ -35,16 +35,16 @@ public struct LoanPaymentPlan: Identifiable, Equatable, Sendable, Codable, Hasha
         self.name = newName
     }
     
-    public func contains(_ key: String) -> Bool {
-        payments.first(where: { $0.contains(key) }) != nil
+    public func contains(_ type: LoanType) -> Bool {
+        payments.first(where: { $0.contains(type) }) != nil
     }
     
-    public func paymentSum(_ key: String) -> (total: Decimal, principal: Decimal, interest: Decimal) {
+    public func paymentSum(_ type: LoanType) -> (total: Decimal, principal: Decimal, interest: Decimal) {
         var principal = Decimal(0)
         var interest = Decimal(0)
         payments.forEach({
-            principal += $0.principal(key) ?? 0
-            interest += $0.interest(key) ?? 0
+            principal += $0.principal(type) ?? 0
+            interest += $0.interest(type) ?? 0
         })
         return (principal+interest, principal, interest)
     }
@@ -54,8 +54,8 @@ public struct LoanPaymentPlan: Identifiable, Equatable, Sendable, Codable, Hasha
         var bonus: [PaidAmount] = []
 
         _ =  payments.reduce(PaidAmount.zero) { (partialResult, newOne) in
-            if let mPrincipal = newOne.principal("monthly"),
-               let mInterest = newOne.interest("monthly") {
+            if let mPrincipal = newOne.principal(.monthly),
+                let mInterest = newOne.interest(.monthly) {
                 let mPaid = PaidAmount(date: newOne.date, principal: partialResult.principal + mPrincipal, interest: partialResult.interest + mInterest)
                 monthly.append(mPaid)
                 return mPaid
@@ -63,8 +63,8 @@ public struct LoanPaymentPlan: Identifiable, Equatable, Sendable, Codable, Hasha
             return partialResult
         }
         _ =  payments.reduce(PaidAmount.zero) { (partialResult, newOne) in
-            if let bPrincipal = newOne.principal("bonus"),
-               let bInterest = newOne.interest("bonus") {
+            if let bPrincipal = newOne.principal(.bonus),
+               let bInterest = newOne.interest(.bonus) {
                 let bPaid = PaidAmount(date: newOne.date, principal: partialResult.principal + bPrincipal, interest: partialResult.interest + bInterest)
                 bonus.append(bPaid)
                 return bPaid
@@ -75,6 +75,15 @@ public struct LoanPaymentPlan: Identifiable, Equatable, Sendable, Codable, Hasha
         return ChartMarkData(montly: monthly, bonus: bonus)
     }
     
+    public func balance(for type: LoanType, till date: Date) -> Decimal? {
+        guard var balance = loan.conditions[type]?.loanAmount else { return nil }
+        for payment in payments {
+            guard payment.date <= date else { continue }
+            guard let paidPrincipal = payment.principal(type) else { continue }
+            balance -= paidPrincipal
+        }
+        return balance
+    }
 }
 
 public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible, Hashable {
@@ -85,9 +94,9 @@ public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, Custom
     public var id: UUID
     public let date: Date // 0:00
     
-    var payments: [String: Payment] = [:]
+    var payments: [LoanType: Payment] = [:]
     
-    public init(id: UUID = UUID(), date: Date, payments: [String:Payment]) {
+    public init(id: UUID = UUID(), date: Date, payments: [LoanType:Payment]) {
         self.id = id
         self.date = date
         self.payments = payments
@@ -101,9 +110,9 @@ public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, Custom
         return desc + ")"
     }
     
-    public mutating func addPayment(key: String, payment: Payment) -> Payment? {
-        let oldValue = payments[key]
-        payments[key] = payment
+    public mutating func addPayment(type: LoanType, payment: Payment) -> Payment? {
+        let oldValue = payments[type]
+        payments[type] = payment
         return oldValue
     }
     
@@ -114,20 +123,20 @@ public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, Custom
         }
     }
     
-    public func principal(_ key: String) -> Decimal? {
-        return payments[key]?.principal
+    public func principal(_ type: LoanType) -> Decimal? {
+        return payments[type]?.principal
     }
 
-    public func interest(_ key: String) -> Decimal? {
-        return payments[key]?.interest
+    public func interest(_ type: LoanType) -> Decimal? {
+        return payments[type]?.interest
     }
 
     public var totalPayment: Decimal {
         return payments.values.map({ $0.principal + $0.interest }).reduce(0, +)
     }
     
-    public func contains(_ key: String) -> Bool {
-        payments.keys.contains(key)
+    public func contains(_ type: LoanType) -> Bool {
+        payments.keys.contains(type)
     }
 }
 

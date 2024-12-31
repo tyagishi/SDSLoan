@@ -40,7 +40,7 @@ public class LoanCalc {
         
         // first
         var payment = Payment(principal: principal, interest: interest, balanceAfterThisPayment: balance)
-        var onePayment = LoanOnePayment(date: payDate, payments: [condition.name: payment])
+        var onePayment = LoanOnePayment(date: payDate, payments: [condition.type: payment])
         payments.append(onePayment)
 
 
@@ -57,7 +57,7 @@ public class LoanCalc {
                 balance = 0
             }
             payment = Payment(principal: principal, interest: interest, balanceAfterThisPayment: balance)
-            onePayment = LoanOnePayment(date: current, payments: [condition.name: payment])
+            onePayment = LoanOnePayment(date: current, payments: [condition.type: payment])
 
             payments.append(onePayment)
             payDate = current
@@ -66,12 +66,12 @@ public class LoanCalc {
         return payments
     }
     
-    public static func payments(bundle: LoanBundle, conditionKeys: [String]) -> LoanPaymentPlan {
-        var keyedPayments: [String: [LoanOnePayment]] = [:]
-        for key in conditionKeys {
-            guard let condition = bundle.conditions[key] else { continue }
+    public static func payments(bundle: LoanBundle, types: [LoanType]) -> LoanPaymentPlan {
+        var keyedPayments: [LoanType: [LoanOnePayment]] = [:]
+        for type in types {
+            guard let condition = bundle.conditions[type] else { continue }
             let payments = payments(bundle: bundle, condition: condition)
-            keyedPayments[key] = payments
+            keyedPayments[type] = payments
         }
         
         var results: [LoanOnePayment] = []

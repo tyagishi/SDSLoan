@@ -9,14 +9,15 @@ import Foundation
 
 public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendable {
     public var id: UUID
-    public var name: String // this should be key in LoanConditions
+    public var type: LoanType
+    //public var name: String // this should be key in LoanConditions
     public var loanAmount: Decimal
     public var numOfPayment: Int // 1 year loan -> 12 times
     public var frequency: PaymentDateFrequency
     
-    public init(id: UUID = UUID(), name: String, loanAmount: Decimal, numOfPayment: Int, frequency: PaymentDateFrequency) {
+    public init(id: UUID = UUID(), type: LoanType, loanAmount: Decimal, numOfPayment: Int, frequency: PaymentDateFrequency) {
         self.id = id
-        self.name = name
+        self.type = type
         self.loanAmount = loanAmount
         self.numOfPayment = numOfPayment
         self.frequency = frequency
@@ -32,14 +33,14 @@ public struct LoanCondition: Identifiable, Codable, Hashable, Equatable, Sendabl
 }
 
 extension LoanCondition {
-    public static let monthlyLoanConditionExample = LoanCondition(name: "monthly", loanAmount: 10_000_000, numOfPayment: 120, frequency: .monthly(at: 10, .noAdjustment))
-    public static let bonusLoanConditionExample = LoanCondition(name: "bonus", loanAmount: 10_000_000, numOfPayment: 20, frequency: .twiceAYearAt(month: 1, 10, .noAdjustment))
+    public static let monthlyLoanConditionExample = LoanCondition(type: .monthly, loanAmount: 10_000_000, numOfPayment: 120, frequency: .monthly(at: 10, .noAdjustment))
+    public static let bonusLoanConditionExample = LoanCondition(type: .bonus, loanAmount: 10_000_000, numOfPayment: 20, frequency: .twiceAYearAt(month: 1, 10, .noAdjustment))
     
     public static func bonusExample(_ loanBundle: LoanBundle) -> LoanCondition {
         let frequency = PaymentDateFrequency.twiceAYearAt(month: 1, loanBundle.payday, .noAdjustment)
         let payNum = frequency.payNum(loanBundle.payDuration)
         
-        return LoanCondition(name: "bonus", loanAmount: 10_000_000, numOfPayment: payNum, frequency: frequency)
+        return LoanCondition(type: .bonus, loanAmount: 10_000_000, numOfPayment: payNum, frequency: frequency)
     }
 }
 
