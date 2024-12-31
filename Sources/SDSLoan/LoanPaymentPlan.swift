@@ -84,6 +84,25 @@ public struct LoanPaymentPlan: Identifiable, Equatable, Sendable, Codable, Hasha
         }
         return balance
     }
+    
+    public mutating func changeInterestThenCalc(for type: LoanType, date: Date, newInterest: Decimal) {
+        guard let payIndex = payments.firstIndex(where: { $0.date == date }) else { return }
+        let onePayAmount = (payments[payIndex].payments[type]?.principal ?? 0) + (payments[payIndex].payments[type]?.interest ?? 0)
+        payments[payIndex].payments[type]?.interest = newInterest
+        payments[payIndex].payments[type]?.principal = onePayAmount - newInterest
+        
+        recalc(for: type, from: payIndex)
+    }
+    
+    // re-calc all payment after index (incl. index's balanceAfterThisPayment)
+    public mutating func recalc(for type: LoanType, from index: Int) {
+        
+    }
+    
+    public func onePayAmount(for type: LoanType) -> Decimal? {
+        guard let condition = loan.conditions[type] else { return nil }
+        return loan.onePaymentAmount(condition)
+    }
 }
 
 public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, CustomStringConvertible, Hashable {
@@ -94,7 +113,7 @@ public struct LoanOnePayment: Identifiable, Equatable, Sendable, Codable, Custom
     public var id: UUID
     public let date: Date // 0:00
     
-    var payments: [LoanType: Payment] = [:]
+    public var payments: [LoanType: Payment] = [:]
     
     public init(id: UUID = UUID(), date: Date, payments: [LoanType:Payment]) {
         self.id = id
@@ -146,9 +165,9 @@ public struct Payment: Equatable, Sendable, Codable, CustomStringConvertible, Ha
         lhs.interest == rhs.interest &&
         lhs.balanceAfterThisPayment == rhs.balanceAfterThisPayment
     }
-    public let principal: Decimal
-    public let interest: Decimal
-    public let balanceAfterThisPayment: Decimal
+    public var principal: Decimal
+    public var interest: Decimal
+    public var balanceAfterThisPayment: Decimal
     
     public var payAmount: Decimal {
         principal + interest
