@@ -8,6 +8,11 @@
 import Foundation
 import SwiftUI
 
+public struct YearMonthDuration: Codable, Hashable, Sendable {
+    public var year: Int
+    public var month: Int
+}
+
 public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     public static func == (lhs: LoanBundle, rhs: LoanBundle) -> Bool {
         lhs.startDate == rhs.startDate &&
@@ -23,8 +28,7 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     public var conditions: [LoanType: LoanCondition] = [:]
     
     public var paymentPlans: [LoanPaymentPlan] = []
-    public var payDurationInYear: Int = 10
-    
+    public var payDurationYearMonth: YearMonthDuration = YearMonthDuration(year: 35, month: 0)
     public let calendar: Calendar
 
     public init(id: UUID = UUID(),
@@ -53,14 +57,22 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     
     public var payDuration: ClosedRange<Date> {
         let startDC = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: startDate)
-        let endDC = DateComponents(year: startDC.year! + self.payDurationInYear, month: startDC.month, day: startDC.month,
+        let endDC = DateComponents(year: startDC.year! + self.payDurationYearMonth.year,
+                                   month: startDC.month! + self.payDurationYearMonth.month,
+                                   day: startDC.day!,
                                    hour: startDC.hour, minute: startDC.minute, second: startDC.second)
         let endDate = Calendar.current.date(from: endDC)!
         return startDate...endDate
     }
     
-    public mutating func updateDuration(_ year: Int) {
-        self.payDurationInYear = year
+    public mutating func updateDuration(year: Int? = nil,month: Int? = nil) {
+        //self.payDurationInYear = year
+        if let year = year {
+            self.payDurationYearMonth.year = year
+        }
+        if let month = month {
+            self.payDurationYearMonth.month = month
+        }
         let duration = payDuration
         for key in conditions.keys {
             guard let condition = conditions[key] else { continue }
