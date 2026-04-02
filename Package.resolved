@@ -1,13 +1,13 @@
 {
-  "originHash" : "c4017eb577a7a9b5459def7edae731359d2fc0df3de208e6e77d87356d6e070e",
+  "originHash" : "a2af438daa7e901667a54eb4ac0d5455ab319fecd13084f7bcef6bf380056cc5",
   "pins" : [
     {
       "identity" : "sdsfoundationextension",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tyagishi/SDSFoundationExtension",
       "state" : {
-        "revision" : "47c813e803f6c9e2f27e7c9eabf328979a0b1bad",
-        "version" : "1.2.2"
+        "revision" : "0c9a5df3f03d7b366e6e74f90b9ac13d2c230a7c",
+        "version" : "1.5.7"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tyagishi/SDSSwiftExtension",
       "state" : {
-        "revision" : "4dc7f3adaf612af00f407910c53e2f25f3cc5db9",
-        "version" : "2.1.2"
+        "revision" : "0a67daba79df44600c4af2135ea96691f88c489d",
+        "version" : "3.0.1"
       }
     },
     {

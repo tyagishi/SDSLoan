@@ -18,13 +18,13 @@ final class LoanBundle_Payments_Tests: XCTestCase {
         typealias sut = LoanCalc
         let jan1 = Calendar.date(2024, 1, 1)
         var bundle = LoanBundle(ratePerYear: 0.03, startDate: jan1)
-        let mCondition = LoanCondition(name: "monthly", loanAmount: 1_000_000, numOfPayment: 24, frequency: .monthly(at: 5, .noAdjustment))
-        let bCondition = LoanCondition(name: "bonus", loanAmount: 1_000_000, numOfPayment: 4, frequency: .twiceAYearAt(month: 1, 10, .noAdjustment))
+        let mCondition = LoanCondition(type: .monthly, loanAmount: 1_000_000, numOfPayment: 24, frequency: .monthly(at: 5, .noAdjustment))
+        let bCondition = LoanCondition(type: .bonus, loanAmount: 1_000_000, numOfPayment: 4, frequency: .twiceAYearAt(month: 1, 10, .noAdjustment))
         bundle.addCodition(mCondition)
         bundle.addCodition(bCondition)
         
-        let payments = sut.payments(bundle: bundle, conditionKeys: ["monthly", "bonus"])
-        XCTAssertEqual(payments.count, 28)
+        let payments = sut.payments(bundle: bundle, types: [.monthly, .bonus])
+        XCTAssertEqual(payments.payments.count, 28)
     }
 
 }

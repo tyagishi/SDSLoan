@@ -17,7 +17,8 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
     public static func == (lhs: LoanBundle, rhs: LoanBundle) -> Bool {
         lhs.startDate == rhs.startDate &&
         lhs.ratePerYear == rhs.ratePerYear &&
-        lhs.conditions == rhs.conditions
+        lhs.conditions == rhs.conditions &&
+        lhs.paymentPlans == rhs.paymentPlans
     }
     
     public var id = UUID()
@@ -45,6 +46,7 @@ public struct LoanBundle: Identifiable, Codable, Hashable, Equatable, Sendable {
         for condition in conditions {
             self.conditions[condition.type] = condition
         }
+        updateDuration(year: payDurationYearMonth.year, month: payDurationYearMonth.month)
     }
     
     public mutating func updatePayday(_ day: Int) {

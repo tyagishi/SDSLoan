@@ -13,7 +13,7 @@ final class LoanBundle_PayAmount_Tests: XCTestCase {
     func test_onePaymentAmount() async throws {
         let jan1 = Calendar.date(2024, 1, 1)
         let sut = LoanBundle(ratePerYear: 0.03, startDate: jan1)
-        let condition = LoanCondition(name: "monthly", loanAmount: 1_000_000, numOfPayment: 24, frequency: .monthly(at: 5, .noAdjustment))
+        let condition = LoanCondition(type: .monthly, loanAmount: 1_000_000, numOfPayment: 24, frequency: .monthly(at: 5, .noAdjustment))
         let amount = sut.onePaymentAmount(condition)
         XCTAssertEqual(amount, 42981)
     }
@@ -22,7 +22,7 @@ final class LoanBundle_PayAmount_Tests: XCTestCase {
     func test_onePaymentAmount_twiceAYear() async throws {
         let jan1 = Calendar.date(2024, 1, 1)
         let sut = LoanBundle(ratePerYear: 0.03, startDate: jan1)
-        let condition = LoanCondition(name: "monthly", loanAmount: 1_000_000, numOfPayment: 10, frequency: .twiceAYearAt(month: 1, 5, .noAdjustment))
+        let condition = LoanCondition(type: .monthly, loanAmount: 1_000_000, numOfPayment: 10, frequency: .twiceAYearAt(month: 1, 5, .noAdjustment))
         let amount = sut.onePaymentAmount(condition)
         XCTAssertEqual(amount, 108434)
     }
@@ -31,7 +31,7 @@ final class LoanBundle_PayAmount_Tests: XCTestCase {
         let jan1 = Calendar.date(2024, 1, 1)
         let sut = LoanBundle(ratePerYear: 0.03, startDate: jan1)
         
-        let condition = LoanCondition(name: "monthly", loanAmount: 1_000_000, numOfPayment: 12*5, frequency: .twiceAYearAt(month: 1, 10, .noAdjustment))
+        let condition = LoanCondition(type: .monthly, loanAmount: 1_000_000, numOfPayment: 12*5, frequency: .twiceAYearAt(month: 1, 10, .noAdjustment))
         
         let amount = sut.onePaymentAmount(condition)
         XCTAssertEqual(amount, 25393)
