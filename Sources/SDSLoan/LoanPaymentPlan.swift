@@ -9,7 +9,7 @@ import Foundation
 import Combine
 
 public struct ChartMarkData<MT: Sequence, BT: Sequence> {
-    public var montly: MT
+    public var monthly: MT
     public var bonus: BT
 }
 
@@ -72,7 +72,7 @@ public struct LoanPaymentPlan: Identifiable, Equatable, Sendable, Codable, Hasha
             return partialResult
         }
         
-        return ChartMarkData(montly: monthly, bonus: bonus)
+        return ChartMarkData(monthly: monthly, bonus: bonus)
     }
     
     public func balance(for type: LoanType, till date: Date) -> Decimal? {
